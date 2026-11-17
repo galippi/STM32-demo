@@ -89,7 +89,7 @@ t_func_ptr const ISR_VectorTable[] =
   ISR_Invalid,       /* 32 TIM5 */
   ISR_Invalid,       /* 33 TIM6 */
   ISR_Invalid,       /* 34 TIM7 */
-  ISR_Invalid,       /* 39 I2C1_EV */
+  I2C1_EV_ISR,       /* 39 I2C1_EV */
   ISR_Invalid,       /* 39 I2C1_ER */
   ISR_Invalid,       /* 40 I3C1_EV */
   ISR_Invalid,       /* 40 I3C1_ER */

@@ -12,6 +12,8 @@
 #include "timer.h"
 #include "timer_app.h"
 
+#include "stm32c5xx_hal_i2c.h"
+
 #include "main.h"
 
 #define VDD 3.0 /* Volt */
@@ -428,4 +430,10 @@ void svc_ret(void)
   __ASM("LDR r3,=(0xE000EF34)"); // address of FPU->FPCCR
   __ASM("STR r1,[r3]"); // r4 -> FPU->FPCCR - restore lazy stacking info
   __ASM("BX lr"); /* exception-return to the interrupted process */
+}
+
+void I2C1_EV_ISR(void)
+{
+    extern hal_i2c_handle_t ssd1306_i2c;
+    HAL_I2C_EV_IRQHandler(&ssd1306_i2c);
 }

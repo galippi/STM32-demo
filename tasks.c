@@ -109,11 +109,10 @@ static void MX_I2C1_Init(void)
 {
 
   /* USER CODE BEGIN I2C1_Init 0 */
-    //GPIO_PortInit_AFPU(PIN_SSD1306_SCL, 9); /* PA8  I2C1.SCL */
     GPIO_PortInit_AFPU(PIN_SSD1306_SCL); /* PB6  I2C1.SCL */
-    //GPIO_PortInit_AFOut(PIN_SSD1306_SCL, 9); /* PA8  I2C1.SCL */
-    //GPIO_PortInit_AFPU(PIN_SSD1306_SDA, 8); /* PA12 I2C1.SDA */
     GPIO_PortInit_AFPU(PIN_SSD1306_SDA); /* PB7 I2C1.SDA */
+    NVIC_SetPriority(I2C1_EV_IRQn, 8);  /* set Priority to middle interrupt */
+    NVIC_EnableIRQ(I2C1_EV_IRQn);
 
   /* USER CODE END I2C1_Init 0 */
 

@@ -20,6 +20,7 @@ int mainNoReturn(void) __attribute__ ((noreturn));
 
 void SysTick_Isr(void);
 
+void I2C1_EV_ISR(void);
 void TIM1_ISR(void);
 void TIM3_ISR(void);
 void TIM14_ISR(void);
