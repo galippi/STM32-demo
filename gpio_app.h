@@ -17,15 +17,19 @@
 //#define PIN_USART1_RX GPIOA, 6, 7
 #define PIN_AN7 GPIOA, 7
 
+#define PIN_USB_DM_PU     GPIOA,  8
 //#define PIN_SSD1306_SCL GPIOA,  8, 9
 #define PIN_USART1_TX   GPIOA,  9, 7
 #define PIN_USART1_RX   GPIOA, 10, 7
 
+#define PIN_USB_DM        GPIOA, 11
 //#define PIN_USART2_TX   GPIOA, 11, 4
+#define PIN_USB_DP        GPIOA, 12
 //#define PIN_USART2_RX   GPIOA, 12, 4
 //#define PIN_SSD1306_SDA GPIOA, 12, 8 /* only for STM32C542 ??? */
 //#define PIN_USART1_TX   GPIOA, 15, 11
 
+#define PIN_USB_DP_PU     GPIOB,  0
 //#define PIN_USART2_TX   GPIOB,  0, 7
 //#define PIN_USART2_RX   GPIOB,  1, 7
 //#define PIN_USART1_TX   GPIOB,  3, 11

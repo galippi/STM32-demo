@@ -3,7 +3,7 @@
 
 #include "controller.h"
 
-#include "stm32g0xx_hal_pcd.h"
+#include "stm32c5xx_hal_pcd.h"
 
 #include "FaultHandler.h"
 
@@ -51,6 +51,6 @@ void USB_task_init(void);
 void USB_task_1ms(void);
 
 void USB_LP_IRQHandler(void);
-void USB_LP_IRQErrorCb(PCD_HandleTypeDef *hpcd);
+//void USB_LP_IRQErrorCb(hal_pcd_handle_t *hpcd);
 
 #endif /* _USBD_CONF_H_ */

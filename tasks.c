@@ -7,6 +7,8 @@
 
 #include "timer.h"
 
+#include "usbd_conf.h"
+
 #if 0
 
 #include "SysClock.h"
@@ -45,6 +47,7 @@ char uart1TxOverflowCtr1;
 QUEUE_CREATE(uart2TxQueue, 127);
 QUEUE_CREATE(uart2RxQueue, 127);
 
+#if 0
 hal_flash_handle_t flash;
 hal_crc_handle_t crc;
 
@@ -59,6 +62,12 @@ hal_status_t flashEccCallback(void)
 }
 
 volatile ee_status eeState;
+#else
+hal_status_t flashEccCallback(void)
+{
+    return HAL_ERROR;
+}
+#endif
 
 static uint8_t startCtr;
 
@@ -175,6 +184,7 @@ static void MX_I2C1_Init(void)
 void Task_Init(void)
 {
     SCB_EnableFPU();
+#if 0
     HAL_FLASH_Init(&flash, HAL_FLASH);
     HAL_CRC_Init(&crc, HAL_CRC);
     EE_Init(&object, EE_CONDITIONAL_ERASE);
@@ -184,10 +194,13 @@ void Task_Init(void)
         startCtr++;
         eeState = EE_WriteVariable8bits(1, startCtr);
     }
-
+#endif
     {
         MX_I2C1_Init();
     }
+
+    HAL_UpdateCoreClock();
+    USB_task_init();
 
     queueInit(&uart1TxQueue);
     UART1_Init(9600);

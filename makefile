@@ -11,6 +11,8 @@ SUBDIRS += stm32-util-eeprom-emulation/interface_crc
 
 SUBDIRS += SSD1306
 
+SUBDIRS += usb hal_STM32C5/ST_lib/usb
+
 SUBDIRS_LINKER := hal_STM32C5/lib
 
 WARNINGS = -Wall -Wextra
@@ -96,6 +98,10 @@ CFILES  += stm32c5xx_hal_crc.c
 
 CFILES  += stm32c5xx_hal_i2c.c
 CFILES  += ssd1306.c fonts.c
+
+CFILES  += mx_usb_drd_fs.c stm32c5xx_hal_pcd.c stm32c5xx_usb_drd_core.c
+CFILES  += usbd_core.c usbd_conf.c usbd_desc.c
+CFILES  += usbd_cdc.c usbd_ctlreq.c usbd_ioreq.c
 
 SFILES  =
 #SFILES += vectors.s

@@ -27,6 +27,7 @@
 	DBG_PORT(GPIO_TypeDef, gpioc, GPIOC) \
     DBG_PORT(GPIO_TypeDef, gpioe, GPIOE) \
 	DBG_PORT(RCC_TypeDef, rcc, RCC) \
+    DBG_PORT(USB_DRD_TypeDef, usb, USB_DRD_FS) \
 	DBG_PORT(SysTick_Type, systick, SysTick) \
 	DBG_PORT(TIM_TypeDef, tim2, TIM2) \
 	DBG_PORT(ADC_TypeDef, adc1, ADC1) \

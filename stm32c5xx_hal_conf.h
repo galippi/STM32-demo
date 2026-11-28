@@ -23,6 +23,8 @@
 extern "C" {
 #endif /* __cplusplus */
 
+#include "SysClock_conf.h"
+
 /* Exported types ------------------------------------------------------------*/
 /* Exported constants --------------------------------------------------------*/
 
@@ -42,6 +44,9 @@ extern "C" {
 /** @defgroup HAL_Conf_Exported_Constants HAL Conf Constants
   * @{
   */
+#ifdef f_HSE_Hz
+#define HSE_VALUE f_HSE_Hz
+#endif
 
 /** @defgroup HAL_System_Configuration HAL System Configuration
   * @{
@@ -455,13 +460,13 @@ extern "C" {
   * @{
   */
 /* ########################## HAL_PCD Config #################################### */
-#define USE_HAL_PCD_MODULE                      0U
+#define USE_HAL_PCD_MODULE                      1U
 #define USE_HAL_PCD_REGISTER_CALLBACKS          0U
 #define USE_HAL_PCD_USER_DATA                   0U
 #define USE_HAL_PCD_GET_LAST_ERRORS             0U
 #define USE_HAL_PCD_USB_DOUBLE_BUFFER           0U
 #define USE_HAL_PCD_USB_LPM                     0U
-#define USE_HAL_PCD_USB_BCD                     0U
+#define USE_HAL_PCD_USB_BCD                     1U
 #define USE_HAL_PCD_USB_EP_TYPE_ISOC            0U
 #define USE_HAL_PCD_MAX_ENDPOINT_NB             8U
 /**
