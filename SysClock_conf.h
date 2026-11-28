@@ -29,6 +29,8 @@
 #define PSISRC LL_RCC_PSIREF_16MHZ
 #define PISFREQ LL_RCC_PSIFREQ_144MHZ
 
+#define PSIDIV3ON 1 /* this enables the PSIDIV3 clock generation */
+
 #define RCC_CFGR2_SW_VAL LL_RCC_SYS_CLKSOURCE_HSIDIV3
 
 #define HPRE_REG  0b1000 // AHB prescaler
@@ -52,6 +54,7 @@
 #define HSE_STARTUP_DEBUG(x) /* do nothing */
 #define PSI_STOP_DEBUG(x) /* do nothing */
 #define PSI_STARTUP_DEBUG(x) /* do nothing */
+#define PSI_DIV3_STARTUP_DEBUG(x) /* do nothing */
 #define SYSCLK_SET_DEBUG(x) /* do nothing */
 
 
