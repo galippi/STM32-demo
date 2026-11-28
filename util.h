@@ -6,6 +6,8 @@
 
 #include "controller.h"
 
+#define const_cast_(type) (type)(int)
+
 #define NUMOF(array) (sizeof(array) / sizeof(array[0]))
 
 #define COMP_CHECK_VAL(vall, valr) \
