@@ -101,7 +101,7 @@ CFILES  += ssd1306.c fonts.c
 
 CFILES  += mx_usb_drd_fs.c stm32c5xx_hal_pcd.c stm32c5xx_usb_drd_core.c
 CFILES  += usbd_core.c usbd_conf.c usbd_desc.c
-CFILES  += usbd_cdc.c usbd_ctlreq.c usbd_ioreq.c
+CFILES  += usbd_cdc.c usbd_cdc_if.c usbd_ctlreq.c usbd_ioreq.c
 
 SFILES  =
 #SFILES += vectors.s

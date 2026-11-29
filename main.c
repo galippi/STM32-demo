@@ -21,6 +21,8 @@
 #if 1
 //typedef uint32_t t_reg96Bits[3];
 
+typedef USB_DRD_PMABuffDescTypeDef t_usbBufArray[16];
+
 #define DBG_PORTS \
 	DBG_PORT(GPIO_TypeDef, gpioa, GPIOA) \
 	DBG_PORT(GPIO_TypeDef, gpiob, GPIOB) \
@@ -28,6 +30,7 @@
     DBG_PORT(GPIO_TypeDef, gpioe, GPIOE) \
 	DBG_PORT(RCC_TypeDef, rcc, RCC) \
     DBG_PORT(USB_DRD_TypeDef, usb, USB_DRD_FS) \
+    DBG_PORT(t_usbBufArray, usbBuff, USB_DRD_PMA_BUFF) \
 	DBG_PORT(SysTick_Type, systick, SysTick) \
 	DBG_PORT(TIM_TypeDef, tim2, TIM2) \
 	DBG_PORT(ADC_TypeDef, adc1, ADC1) \
@@ -72,7 +75,7 @@ typedef struct {
 }t_DBG_Ports;
 
 #undef DBG_PORT
-#define DBG_PORT(type, field, val) val,
+#define DBG_PORT(type, field, val) (type * const)val,
 
 const t_DBG_Ports dbg_ports = {
 	DBG_PORTS
