@@ -192,6 +192,29 @@ void HAL_PCD_ResetCallback(hal_pcd_handle_t *hpcd)
 }
 
 /**
+  * @brief  Suspend callback.
+  * When Low power mode is enabled the debug cannot be used (IAR, Keil doesn't support it)
+  * @param  hpcd: PCD handle
+  * @retval None
+  */
+void HAL_PCD_SuspendCallback(hal_pcd_handle_t *hpcd)
+{
+    STM32_UNUSED(hpcd);
+    /* Inform USB library that core enters in suspend Mode. */
+    USBD_LL_Suspend(&hUsbDeviceFS);
+    /* Enter in STOP mode. */
+    /* USER CODE BEGIN 2 */
+#if 0
+  if (hpcd->Init.low_power_enable)
+  {
+    /* Set SLEEPDEEP bit and SleepOnExit of Cortex System Control Register. */
+    SCB->SCR |= (uint32_t)((uint32_t)(SCB_SCR_SLEEPDEEP_Msk | SCB_SCR_SLEEPONEXIT_Msk));
+  }
+#endif
+  /* USER CODE END 2 */
+}
+
+/**
   * @brief  Resume event callback.
   * @param  hpcd PCD handle
   */
@@ -199,6 +222,52 @@ void HAL_PCD_ResumeCallback(hal_pcd_handle_t *hpcd)
 {
     STM32_UNUSED(hpcd);
     USBD_LL_Resume(&hUsbDeviceFS);
+}
+
+/**
+  * @brief  ISOOUTIncomplete callback.
+  * @param  hpcd: PCD handle
+  * @param  epnum: Endpoint number
+  * @retval None
+  */
+void HAL_PCD_ISOOUTIncompleteCallback(hal_pcd_handle_t *hpcd, uint8_t epnum)
+{
+    STM32_UNUSED(hpcd);
+    USBD_LL_IsoOUTIncomplete(&hUsbDeviceFS, epnum);
+}
+
+/**
+  * @brief  ISOINIncomplete callback.
+  * @param  hpcd: PCD handle
+  * @param  epnum: Endpoint number
+  * @retval None
+  */
+void HAL_PCD_ISOINIncompleteCallback(hal_pcd_handle_t *hpcd, uint8_t epnum)
+{
+    STM32_UNUSED(hpcd);
+    USBD_LL_IsoINIncomplete(&hUsbDeviceFS, epnum);
+}
+
+/**
+  * @brief  Connect callback.
+  * @param  hpcd: PCD handle
+  * @retval None
+  */
+void HAL_PCD_ConnectCallback(hal_pcd_handle_t *hpcd)
+{
+    STM32_UNUSED(hpcd);
+    USBD_LL_DevConnected(&hUsbDeviceFS);
+}
+
+/**
+  * @brief  Disconnect callback.
+  * @param  hpcd: PCD handle
+  * @retval None
+  */
+void HAL_PCD_DisconnectCallback(hal_pcd_handle_t *hpcd)
+{
+    STM32_UNUSED(hpcd);
+    USBD_LL_DevDisconnected(&hUsbDeviceFS);
 }
 
 /**
@@ -231,10 +300,7 @@ void HAL_PCD_DataOutStageCallback(hal_pcd_handle_t *hpcd, uint8_t ep_num)
   */
 void HAL_PCD_DataInStageCallback(hal_pcd_handle_t *hpcd, uint8_t ep_num)
 {
-  /* Prevent unused argument(s) compilation warning */
-  STM32_UNUSED(hpcd);
-
-  USBD_LL_DataInStage(&hUsbDeviceFS, ep_num, (uint8_t *)hpcd->setup);
+  USBD_LL_DataInStage(&hUsbDeviceFS, ep_num, hpcd->in_ep[ep_num].p_xfer_buffer);
 }
 
 /**
@@ -243,7 +309,6 @@ void HAL_PCD_DataInStageCallback(hal_pcd_handle_t *hpcd, uint8_t ep_num)
   */
 void HAL_PCD_SetupStageCallback(hal_pcd_handle_t *hpcd)
 {
-  STM32_UNUSED(hpcd);
   USBD_LL_SetupStage(&hUsbDeviceFS, (uint8_t*)&hpcd->setup);
 }
 
