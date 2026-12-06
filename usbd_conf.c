@@ -13,14 +13,17 @@
 #include "usbd_conf.h"
 
 #include "FaultHandler.h"
+#include "atomic.h"
 
 /* USB Device Core handle declaration. */
 USBD_HandleTypeDef hUsbDeviceFS;
 
 hal_pcd_handle_t *hpcd_USB_FS = NULL;
 
-//__IO uint32_t uwTick;
-//HAL_TickFreqTypeDef uwTickFreq;
+#include "queue.h"
+
+QUEUE_CREATE(usbTxQueue, 127);
+QUEUE_CREATE(usbRxQueue, CDC_DATA_HS_MAX_PACKET_SIZE);
 
 static void usb_detError(const char *caller, ...)
 {
@@ -125,20 +128,56 @@ static void MX_USB_DEVICE_Init(void)
 
 void USB_task_init(void)
 {
-    //uwTickFreq = 1;
-    //__HAL_RCC_USB_CLK_ENABLE();
-    //p_usb_device = mx_usb_drd_fs_device_init();
-
-    /* Peripheral interrupt init */
-    //NVIC_SetPriority(USB_UCPD1_2_IRQn, 15);
-    //NVIC_EnableIRQ(USB_UCPD1_2_IRQn);
+    // These shall be before any other USB functions
+    if ((queueInit(&usbTxQueue) != 0) ||
+        (queueInit(&usbRxQueue) != 0))
+        Error_Handler();
 
     MX_USB_DEVICE_Init();
+}
+
+static void usbTxPoll(void)
+{
+    static uint8_t usbTxQueueLock;
+    if (atomicLock(&usbTxQueueLock) != 0)
+        return; // queue processing is in progress
+    static tQueueIdx txNum;
+    if (txNum != 0) {
+        queueRemoveOutData(&usbTxQueue, txNum);
+        txNum = 0;
+    }
+    if (!queueIsEmpty(&usbTxQueue)) {
+        txNum = 64; // max chunk of data
+        const void *ptr = queueGetOutBuffer(&usbTxQueue, &txNum);
+        if (txNum != 0)
+            if (CDC_Transmit_FS(ptr, txNum) != USBD_OK) {
+                txNum = 0;
+            }
+    }
+    atomicLockRelease(&usbTxQueueLock);
 }
 
 void USB_task_1ms(void)
 {
     uwTick++;
+    usbTxPoll();
+}
+
+uint16_t usbTx(const void *dataPtr, uint16_t len)
+{
+    queueWrite(&usbTxQueue, dataPtr, len);
+    usbTxPoll();
+    return len;
+}
+
+uint16_t usbRxCopyToQueue(const void *dataPtr, uint16_t len)
+{
+    return queueWrite(&usbRxQueue, dataPtr, len);
+}
+
+uint16_t usbRx(void *dataPtr, uint16_t bufLen)
+{
+    return queueRead(&usbRxQueue, dataPtr, bufLen);
 }
 
 uint32_t usbItCtr;

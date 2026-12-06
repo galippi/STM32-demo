@@ -50,7 +50,10 @@ static inline void Error_Handler(void)
 void USB_task_init(void);
 void USB_task_1ms(void);
 
+uint16_t usbTx(const void *dataPtr, uint16_t len);
+uint16_t usbRx(void *dataPtr, uint16_t bufLen);
+uint16_t usbRxCopyToQueue(const void *dataPtr, uint16_t bufLen);
+
 void USB_LP_IRQHandler(void);
-//void USB_LP_IRQErrorCb(hal_pcd_handle_t *hpcd);
 
 #endif /* _USBD_CONF_H_ */

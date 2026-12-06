@@ -397,6 +397,34 @@ void Task_10ms(void)
 		TIMx_CCRy_Set(TIM12, 0, pwm);
 		pwm++;
 	}
+	{
+        uint8_t usbRxBuf;
+        if (usbRx(&usbRxBuf, sizeof(usbRxBuf)) > 0) {
+            static uint8_t ctr;
+            uint8_t data[] = "Rec ? CTR=xx ADC=xxx Err=xxxxxxxx St=xxxxxxxx\n\r";
+            if (usbRxBuf == '1')
+            {
+              data[4] = '1';
+            }else if (usbRxBuf == '0')
+            {
+              data[4] = '0';
+            }else
+            {
+              data[4] = 'X';
+            }
+            data[10] = toHexDigit((ctr >> 4) & 0x0F);
+            data[11] = toHexDigit((ctr     ) & 0x0F);
+            ctr++;
+
+            //data[17] = bin2HexDigit((ADCValue >> 8) & 0x0F);
+            //data[18] = bin2HexDigit((ADCValue >> 4) & 0x0F);
+            //data[19] = bin2HexDigit((ADCValue     ) & 0x0F);
+
+            //bin2Hex32(&data[25], HAL_ADC_GetError(&hadc1));
+            //bin2Hex32(&data[38], HAL_ADC_GetState(&hadc1));
+            usbTx(data, sizeof(data) - 1);
+        }
+	}
 }
 
 typedef enum
