@@ -21,6 +21,14 @@
 
 #define COMP_CHECK_ARRAY(array, length) COMP_CHECK_VAL(NUMOF(array), length)
 
+#ifndef UNUSED
+#define UNUSED(X) (void)X      /* To avoid gcc/g++ warnings */
+#endif
+
+#ifndef __PACKED
+#define __PACKED __attribute__((__packed__))
+#endif
+
 typedef struct {
     uint32_t result;
     uint32_t remainder;

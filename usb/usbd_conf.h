@@ -7,14 +7,7 @@
 
 #include "FaultHandler.h"
 #include "gpio_app.h"
-
-#ifndef UNUSED
-#define UNUSED(X) (void)X      /* To avoid gcc/g++ warnings */
-#endif
-
-#ifndef __PACKED
-#define __PACKED __attribute__((__packed__))
-#endif
+#include "util.h"
 
 #define USBD_CLASS_BOS_ENABLED 0
 
