@@ -107,49 +107,67 @@ static void MX_I2C1_Init(void)
 void displayInit(void) {
     MX_I2C1_Init();
     SSD1306_Fill(SSD1306_COLOR_WHITE);
-    SSD1306_UpdateScreen();
-    SSD1306_Fill(SSD1306_COLOR_BLACK);
-    SSD1306_UpdateScreen();
-    SSD1306_DrawCircle(32, 32, 16, SSD1306_COLOR_WHITE);
-    SSD1306_UpdateScreen();
-    SSD1306_GotoXY(0,0);
-    SSD1306_Puts("Hello", &Font_7x10, SSD1306_COLOR_WHITE);
-    SSD1306_UpdateScreen();
-    SSD1306_GotoXY(0, 12);
-    SSD1306_Puts("World", &Font_16x26, SSD1306_COLOR_WHITE);
-    SSD1306_UpdateScreen();
 }
 
 void displayTask500ms(void) {
-    static uint8_t sec = 8;
-    if (sec > 1) {
-        if (sec <= 5) {
+    static uint8_t sec = 16;
+    switch (sec) {
+        case 16:
+            break;
+        case 15:
+        case 14:
+            SSD1306_Fill(SSD1306_COLOR_BLACK);
+            break;
+        case 13:
+        case 12:
+        case 11:
+            SSD1306_DrawCircle(32, 32, 16, SSD1306_COLOR_WHITE);
+            break;
+        case 10:
+        case 9:
+            SSD1306_GotoXY(0,0);
+            SSD1306_Puts("Hello", &Font_7x10, SSD1306_COLOR_WHITE);
+            break;
+        case 8:
+            SSD1306_GotoXY(0, 12);
+            SSD1306_Puts("World", &Font_16x26, SSD1306_COLOR_WHITE);
+            SSD1306_UpdateScreen();
+            break;
+        case 7:
+        case 6:
+            break;
+        case 5:
+        case 4:
+        case 3:
+        case 2:
             SSD1306_Fill(SSD1306_COLOR_BLACK);
             SSD1306_DrawLine(0, 0, 127, sec * 12 + 3, SSD1306_COLOR_WHITE);
             SSD1306_DrawLine(0, 63 - sec * 12 , 127, 0, SSD1306_COLOR_WHITE);
-        }
+            break;
+        default:
+            if (!sec) {
+                static uint8_t ctr;
+                static uint32_t dtFiltered;
+                SSD1306_GotoXY(0, 38);
+                char buf[16] = "t=? ??????";
+                buf[2] = toHexDigit(ctr & 0x0F);
+                U32_to_DecString(buf +  4, 6, dtFiltered, ' ');
+                uint16_t t0 = getTimer_us();
+                SSD1306_Puts(buf, &Font_11x18, SSD1306_COLOR_WHITE);
+                uint16_t t1 = getTimer_us();
+                uint16_t dt = t1 - t0;
+                if (dtFiltered == 0)
+                    dtFiltered = dt;
+                else
+                    dtFiltered = ((dtFiltered * 7) + dt) / 8;
+                ctr++;
+            }
+            break;
+    }
+    if (sec > 0)
         sec--;
-    }else
-    {
-    if (!sec) {
-        static uint8_t ctr;
-        static uint32_t dtFiltered;
-        SSD1306_GotoXY(0, 38);
-        char buf[16] = "t=? ??????";
-        buf[2] = toHexDigit(ctr & 0x0F);
-        U32_to_DecString(buf +  4, 6, dtFiltered, ' ');
-        uint16_t t0 = getTimer_us();
-        SSD1306_Puts(buf, &Font_11x18, SSD1306_COLOR_WHITE);
-        uint16_t t1 = getTimer_us();
-        uint16_t dt = t1 - t0;
-        if (dtFiltered == 0)
-            dtFiltered = dt;
-        else
-            dtFiltered = ((dtFiltered * 7) + dt) / 8;
-        ctr++;
-    }
-    sec = 1 - sec;
-    }
+    else
+        sec = 1;
 }
 
 void displayTaskBgnd(void) {
