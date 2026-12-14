@@ -20,9 +20,10 @@
 #include "SysClock_conf.h"
 
 #ifdef f_USBCLK_Hz
-#include "usbd_conf.h"
+//#include "usbd_conf.h"
+#include "mx_usb_drd_fs.h"
 #else
-#define USB_LP_IRQHandler ISR_Invalid
+#define USB_DRD_FS_IRQHandler ISR_Invalid
 #endif
 
 #include "vector.h"
@@ -107,7 +108,7 @@ t_func_ptr const ISR_VectorTable[] =
   ISR_Invalid,       /* 36 TIM15 */
   ISR_Invalid,       /* 37 TIM16 */
   ISR_Invalid,       /* 38 TIM17 */
-  USB_LP_IRQHandler, /* 24 UCPD1 / UCPD2 / USB */
+  USB_DRD_FS_IRQHandler, /* 24 UCPD1 / UCPD2 / USB */
   ISR_Invalid,       /* 39 CRS */
   ISR_Invalid,       /* 40 RNG */
   ISR_Invalid,       /* 46 FPU */

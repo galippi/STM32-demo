@@ -16,7 +16,12 @@
 #define _MAIN_H_
 
 void RAM_StartCheck(void);
+#if 0
 int mainNoReturn(void) __attribute__ ((noreturn));
+#else
+int main(void);
+#define mainNoReturn main
+#endif
 
 void SysTick_Isr(void);
 

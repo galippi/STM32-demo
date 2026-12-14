@@ -6,6 +6,7 @@
 #include "stm32c5xx_hal_pcd.h"
 
 #include "FaultHandler.h"
+#include "gpio_app.h"
 
 #ifndef UNUSED
 #define UNUSED(X) (void)X      /* To avoid gcc/g++ warnings */
@@ -46,6 +47,24 @@ static inline void Error_Handler(void)
 {
   CAT_Error(CAT_USBError, 0);
 }
+
+#ifdef PIN_USB_DP_PU
+
+#define USBD_dp_pullup_enable(p_usb) do { \
+        (void)p_usb; \
+        GPIO_Set(PIN_USB_DP_PU, 0); \
+    }while(0)
+
+#define USBD_dp_pullup_disable(p_usb) do { \
+        p_usb->BCDR &= ~(USB_BCDR_DPPU_DPD); \
+        GPIO_Set(PIN_USB_DP_PU, 1); \
+    }while(0)
+
+#define USBD_dp_pulldown_enable(p_usb) do { \
+        Error_Handler(); \
+    }while(0)
+
+#endif
 
 void USB_task_init(void);
 void USB_task_1ms(void);

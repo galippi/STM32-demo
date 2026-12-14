@@ -7,7 +7,6 @@
 #include "usbd_cdc_if.h"
 #include "usbd_desc.h"
 
-#include "timer_app.h"
 #include "util.h"
 
 #include "usbd_conf.h"
@@ -133,6 +132,10 @@ void USB_task_init(void)
         (queueInit(&usbRxQueue) != 0))
         Error_Handler();
 
+#ifdef PIN_USB_DP_PU
+    GPIO_PortInit_OC(PIN_USB_DP_PU, 1);
+#endif
+
     MX_USB_DEVICE_Init();
 }
 
@@ -180,45 +183,6 @@ uint16_t usbRx(void *dataPtr, uint16_t bufLen)
     return queueRead(&usbRxQueue, dataPtr, bufLen);
 }
 
-uint32_t usbItCtr;
-#define DBG_USB_COUNT 64
-typedef struct {
-    uint32_t t;
-    uint32_t istr;
-    uint32_t chep0;
-    uint32_t chep0After;
-}t_dbg_usb;
-t_dbg_usb dbg_usb[DBG_USB_COUNT];
-
-/**
-  * @brief This function handles USB low priority interrupts.
-  */
-void USB_LP_IRQHandler(void)
-{
-  /* USER CODE BEGIN USB_LP_CAN1_RX0_IRQn 0 */
-  if (usbItCtr < DBG_USB_COUNT) {
-      dbg_usb[usbItCtr].t = getTimer_us();
-      dbg_usb[usbItCtr].istr = USB_DRD_FS->ISTR;
-      dbg_usb[usbItCtr].chep0 = USB_DRD_FS->CHEP0R;
-  }
-#if 0
-  uint32_t itState;
-  while((itState = _USB_ReadInterrupts()) != 0) { // Todo: eliminate while
-      HAL_PCD_IRQHandler(&hpcd_USB_FS);
-  }
-#else
-  HAL_PCD_IRQHandler(hpcd_USB_FS);
-#endif
-  if (usbItCtr < DBG_USB_COUNT)
-      dbg_usb[usbItCtr].chep0After = USB_DRD_FS->CHEP0R;
-  usbItCtr++;
-  /* USER CODE END USB_LP_CAN1_RX0_IRQn 0 */
-  //HAL_PCD_IRQHandler(&hpcd_USB_FS);
-  /* USER CODE BEGIN USB_LP_CAN1_RX0_IRQn 1 */
-
-  /* USER CODE END USB_LP_CAN1_RX0_IRQn 1 */
-}
-
 /**
   * @brief  USB Reset callback.
   * @param  hpcd PCD handle
@@ -226,7 +190,16 @@ void USB_LP_IRQHandler(void)
 void HAL_PCD_ResetCallback(hal_pcd_handle_t *hpcd)
 {
   STM32_UNUSED(hpcd);
-
+#if 0
+    USBD_SpeedTypeDef speed = USBD_SPEED_FULL;
+  if ( hpcd->Init.pcd_speed != HAL_PCD_SPEED_FS)
+  {
+    Error_Handler();
+  }
+    /* Set Speed. */
+  USBD_LL_SetSpeed((USBD_HandleTypeDef*)hpcd->pData, speed);
+#endif
+  /* Reset Device. */
   USBD_LL_Reset(&hUsbDeviceFS);
 }
 
@@ -326,10 +299,11 @@ void HAL_PCD_SofCallback(hal_pcd_handle_t *hpcd)
   */
 void HAL_PCD_DataOutStageCallback(hal_pcd_handle_t *hpcd, uint8_t ep_num)
 {
-  /* Prevent unused argument(s) compilation warning */
-  STM32_UNUSED(hpcd);
-
+#if 1
   USBD_LL_DataOutStage(&hUsbDeviceFS, ep_num, (uint8_t *)hpcd->setup);
+#else
+  USBD_LL_DataOutStage((USBD_HandleTypeDef*)hpcd->pData, ep_num, hpcd->out_ep[ep_num].p_xfer_buffer);
+#endif
 }
 
 /**

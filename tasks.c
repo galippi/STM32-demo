@@ -183,6 +183,19 @@ static void MX_I2C1_Init(void)
 
 void Task_Init(void)
 {
+#ifdef PIN_USB_DP_PU
+    {
+        USB_DRD_FS->BCDR &= ~(USB_BCDR_DPPU_DPD);
+        GPIO_PortInit_OC(PIN_USB_DP_PU, 1);
+        GPIO_Set(PIN_USB_DP_PU, 0);
+        GPIO_Set(PIN_USB_DP_PU, 1);
+        GPIO_Set(PIN_USB_DP_PU, 0);
+        GPIO_Set(PIN_USB_DP_PU, 1);
+        GPIO_Set(PIN_USB_DP_PU, 0);
+        GPIO_Set(PIN_USB_DP_PU, 1);
+    }
+#endif
+
     SCB_EnableFPU();
 #if 0
     HAL_FLASH_Init(&flash, HAL_FLASH);
@@ -199,7 +212,11 @@ void Task_Init(void)
         MX_I2C1_Init();
     }
 
-    HAL_UpdateCoreClock();
+#if 0
+    HAL_UpdateCoreClock(); // this enables the SysTick ISR, which is used for scheduler, but it's not yet initialized
+#else
+    SystemCoreClock = HAL_RCC_GetHCLKFreq();
+#endif
     USB_task_init();
 
     queueInit(&uart1TxQueue);
@@ -416,9 +433,12 @@ void Task_10ms(void)
             data[11] = toHexDigit((ctr     ) & 0x0F);
             ctr++;
 
-            //data[17] = bin2HexDigit((ADCValue >> 8) & 0x0F);
-            //data[18] = bin2HexDigit((ADCValue >> 4) & 0x0F);
-            //data[19] = bin2HexDigit((ADCValue     ) & 0x0F);
+            {
+                uint16_t ADCValue = ADC_values_raw[1];
+                data[17] = toHexDigit((ADCValue >> 8) & 0x0F);
+                data[18] = toHexDigit((ADCValue >> 4) & 0x0F);
+                data[19] = toHexDigit((ADCValue     ) & 0x0F);
+            }
 
             //bin2Hex32(&data[25], HAL_ADC_GetError(&hadc1));
             //bin2Hex32(&data[38], HAL_ADC_GetState(&hadc1));
@@ -499,15 +519,16 @@ void Task_500ms(void)
                 rxIdx  = 0;
         }
     }
+#endif
     {
         char adcData[] = "ADCxxxxxxxxxxxxxxxx\r\n";
         U32_to_HexString(adcData +  3, 4, ADC_values_raw[0], '0');
         U32_to_HexString(adcData +  7, 4, ADC_values_raw[1], '0');
         U32_to_HexString(adcData + 11, 4, ADC_values_raw[2], '0');
         U32_to_HexString(adcData + 15, 4, ADC_values_raw[3], '0');
-        UART_TX(adcData, sizeof(adcData) - 1);
+        usbTx(adcData, sizeof(adcData) - 1);
     }
-#endif
+
 
     {
         static uint8_t ctr;

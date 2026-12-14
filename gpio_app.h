@@ -17,7 +17,7 @@
 //#define PIN_USART1_RX GPIOA, 6, 7
 #define PIN_AN7 GPIOA, 7
 
-#define PIN_USB_DM_PU     GPIOA,  8
+//#define PIN_USB_DM_PU     GPIOA,  8
 //#define PIN_SSD1306_SCL GPIOA,  8, 9
 #define PIN_USART1_TX   GPIOA,  9, 7
 #define PIN_USART1_RX   GPIOA, 10, 7
@@ -29,7 +29,7 @@
 //#define PIN_SSD1306_SDA GPIOA, 12, 8 /* only for STM32C542 ??? */
 //#define PIN_USART1_TX   GPIOA, 15, 11
 
-#define PIN_USB_DP_PU     GPIOB,  0
+//#define PIN_USB_DP_PU     GPIOB,  0
 //#define PIN_USART2_TX   GPIOB,  0, 7
 //#define PIN_USART2_RX   GPIOB,  1, 7
 //#define PIN_USART1_TX   GPIOB,  3, 11
@@ -105,13 +105,15 @@
 #error "Error: TARGET_ECU is invalid!"
 #endif
 
+#define LED_OFF 0
+
 #define PB13_PORT GPIOB
 #define PB13_PIN_NUM 13
 
 #define LEDx_Init(x) \
   static inline void LED##x##_Init(void)\
   { \
-    GPIO_PortInit_Out(LED##x##_PORT, LED##x##_PIN_NUM); \
+    GPIO_PortInit_Out(LED##x##_PORT, LED##x##_PIN_NUM, LED_OFF); \
   }
 
 #define LEDx_Set(x) \
@@ -177,6 +179,7 @@ LEDx_Set(6)
 #define LED6_Set(x) {/* do nothing */}
 #endif
 
+#if 0
 static inline void PB12_Init(void)
 {
   GPIO_PortInit_Out(GPIOB, 12);
@@ -192,7 +195,9 @@ static inline void PB12_Set(uint32_t val)
     GPIOB->ODR &= ~(1 << 12);
   }
 }
+#endif
 
+#if 0
 static inline void PB13_Init(void)
 {
   GPIO_PortInit_Out(PB13_PORT, PB13_PIN_NUM);
@@ -213,6 +218,7 @@ static inline void PB13_Set(uint32_t val)
     PB13_PORT->ODR &= ~(1 << PB13_PIN_NUM);
   }
 }
+#endif
 
 //#define PORT_TEST_PORT GPIOF, 0
 #ifdef PORT_TEST_PORT

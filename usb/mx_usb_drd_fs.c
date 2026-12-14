@@ -17,6 +17,7 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "mx_usb_drd_fs.h"
+#include "timer_app.h"
 
 /* Private typedef -----------------------------------------------------------*/
 /* Private define ------------------------------------------------------------*/
@@ -93,10 +94,28 @@ hal_pcd_handle_t *mx_usb_drd_fs_device_gethandle(void)
   return &hUSB_DRD_FS_PCD;
 }
 
+uint32_t usbItCtr;
+#define DBG_USB_COUNT 64
+typedef struct {
+    uint32_t t;
+    uint32_t istr;
+    uint32_t chep0;
+    uint32_t chep0After;
+}t_dbg_usb;
+t_dbg_usb dbg_usb[DBG_USB_COUNT];
+
 /******************************************************************************/
 /*                     Interruption and Exception Handlers                    */
 /******************************************************************************/
 void USB_DRD_FS_IRQHandler(void)
 {
+    if (usbItCtr < DBG_USB_COUNT) {
+        dbg_usb[usbItCtr].t = getTimer_us();
+        dbg_usb[usbItCtr].istr = USB_DRD_FS->ISTR;
+        dbg_usb[usbItCtr].chep0 = USB_DRD_FS->CHEP0R;
+    }
   HAL_PCD_IRQHandler(&hUSB_DRD_FS_PCD);
+    if (usbItCtr < DBG_USB_COUNT)
+        dbg_usb[usbItCtr].chep0After = USB_DRD_FS->CHEP0R;
+    usbItCtr++;
 }
