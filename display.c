@@ -168,6 +168,13 @@ void displayTask500ms(void) {
         sec--;
     else
         sec = 1;
+    {
+        extern uint16_t vCore;
+        char buf[] = "Ucore=xxxx";
+        U32_to_DecString(buf +  6, 4, vCore / 10, ' ');
+        SSD1306_GotoXY(0, 0);
+        SSD1306_Puts(buf, &Font_7x10, SSD1306_COLOR_WHITE);
+    }
 }
 
 void displayTaskBgnd(void) {
