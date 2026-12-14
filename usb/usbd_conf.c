@@ -29,6 +29,8 @@ static void usb_detError(const char *caller, ...)
     CAT_Error(CAT_USBError, (uint32_t)caller);
 }
 
+static uint8_t usbdMemoryIsAllocated = 0;
+
 /**
   * @brief  Static single allocation.
   * @param  size: Size of allocated memory
@@ -36,8 +38,12 @@ static void usb_detError(const char *caller, ...)
   */
 void *USBD_static_malloc(uint32_t size)
 {
-  UNUSED(size);
-  static uint32_t mem[(sizeof(USBD_CDC_HandleTypeDef)/4)+1];/* On 32-bit boundary */
+  static uint32_t mem[(sizeof(USBD_CDC_HandleTypeDef) + 3) / 4];/* On 32-bit boundary */
+  if (size > sizeof(mem))
+      usb_detError("USBD_static_malloc size");
+  if (usbdMemoryIsAllocated)
+      usb_detError("USBD_static_malloc not free");
+  usbdMemoryIsAllocated = 1;
   return mem;
 }
 
@@ -49,6 +55,9 @@ void *USBD_static_malloc(uint32_t size)
 void USBD_static_free(void *p)
 {
   UNUSED(p);
+  if (!usbdMemoryIsAllocated)
+      usb_detError("USBD_static_free not allocated");
+  usbdMemoryIsAllocated = 0;
 }
 
 /**
