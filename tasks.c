@@ -310,6 +310,7 @@ void Task_Bgnd(void)
         if (fabsf(v1 - temp) > 0.001f)
             errCtr++;
     }
+    SSD1306_UpdateScreenLine();
 }
 
 void Task_1ms(void)
@@ -579,7 +580,6 @@ void Task_500ms(void)
                 SSD1306_Fill(SSD1306_COLOR_BLACK);
                 SSD1306_DrawLine(0, 0, 127, sec * 12 + 3, SSD1306_COLOR_WHITE);
                 SSD1306_DrawLine(0, 63 - sec * 12 , 127, 0, SSD1306_COLOR_WHITE);
-                SSD1306_UpdateScreen();
             }
             sec--;
         }else
@@ -593,7 +593,6 @@ void Task_500ms(void)
             U32_to_DecString(buf +  4, 6, dtFiltered, ' ');
             uint16_t t0 = getTimer_us();
             SSD1306_Puts(buf, &Font_11x18, SSD1306_COLOR_WHITE);
-            SSD1306_UpdateScreen();
             uint16_t t1 = getTimer_us();
             uint16_t dt = t1 - t0;
             if (dtFiltered == 0)
