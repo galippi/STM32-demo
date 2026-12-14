@@ -6,6 +6,8 @@
 
 #include "controller.h"
 
+typedef float float32_t;
+
 #define const_cast_(type) (type)(int)
 
 #define NUMOF(array) (sizeof(array) / sizeof(array[0]))
