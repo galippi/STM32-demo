@@ -3,12 +3,12 @@
 
 enum e_ADC_values
 {
+  ADC_TemperatureSensor,
+  ADC_Vref,
   ADC_IN0,
   ADC_IN1,
   ADC_IN6,
   ADC_IN7,
-  ADC_TemperatureSensor,
-  ADC_Vref,
   ADC_Ch_Num /* this must be the last one */
 };
 extern uint16_t ADC_values_raw[ADC_Ch_Num];
