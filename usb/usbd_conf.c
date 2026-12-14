@@ -171,7 +171,6 @@ static void usbTxPoll(void)
 
 void USB_task_1ms(void)
 {
-    uwTick++;
     usbTxPoll();
 }
 
@@ -359,17 +358,6 @@ __weak void HAL_Delay(uint32_t Delay)
   while ((HAL_GetTick() - tickstart) < wait)
   {
   }
-}
-
-/**
-  * @brief Provides a tick value in millisecond.
-  * @note This function is declared as __weak to be overwritten in case of other
-  *       implementations in user file.
-  * @retval tick value
-  */
-__weak uint32_t HAL_GetTick(void)
-{
-  return uwTick;
 }
 
 /**

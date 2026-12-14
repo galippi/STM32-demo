@@ -356,6 +356,10 @@ void HAL_Delay(uint32_t delay)
     }
 }
 
+void HAL_IncTick(void)
+{
+}
+
 uint32_t dt;
 uint32_t t_last;
 uint16_t dt12;
