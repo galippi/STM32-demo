@@ -35,6 +35,8 @@
 
 #include "display.h"
 
+#include "stm32c5xx_ll_adc.h"
+
 #include "tasks.h"
 
 uint8_t uart1RxBuffer[128];
@@ -123,11 +125,11 @@ void Task_Init(void)
     TIM12_Init();
     GPIO_PortInit_AFOut(PIN_PWM_DEMO); /* PC14 TIM12.CH1 */
 
-    ADC_Init();
     GPIO_PortInit_Analog(PIN_AN0);
     GPIO_PortInit_Analog(PIN_AN1);
     GPIO_PortInit_Analog(PIN_AN6);
     GPIO_PortInit_Analog(PIN_AN7);
+    ADC_Init();
 
 #if 0
     DMA_Init(DMA1);
@@ -172,12 +174,6 @@ static void UART_TX(const void *ptr, uint8_t len)
 
 uint8_t UART1_TxOverrun;
 
-typedef float float32_t;
-
-volatile float32_t v1 = 8.888;
-
-int errCtr;
-
 void Task_Bgnd(void)
 {
 #if UART1_DMA == 0
@@ -188,18 +184,6 @@ void Task_Bgnd(void)
         UART1_TX(&data, 1);
     }
 #endif
-    {
-        uint32_t t = TIM2_Cnt_Get();
-        float32_t temp = v1;
-        while((TIM2_Cnt_Get() - t) < 2200) {
-        }
-        if (fabsf(v1 - temp) > 0.001f)
-            errCtr++;
-        while((TIM2_Cnt_Get() - t) < 22000) {
-        }
-        if (fabsf(v1 - temp) > 0.001f)
-            errCtr++;
-    }
     displayTaskBgnd();
 }
 
@@ -208,18 +192,6 @@ void Task_1ms(void)
 #ifdef f_USBCLK_Hz
   USB_task_1ms();
 #endif
-  /*PB13_Set(!PB13_Get());*/ /* toggling debug port */
-  {
-    static uint16_t t_ug;
-    if (t_ug < 500)
-    {
-        t_ug++;
-    }
-    volatile float32_t var = 3.0f;
-    var++;
-    var--;
-    var = (var * 2.2f) / 4.5f;
-  }
   UART2_TxDma_Poll();
   UART2_RxDma_Poll();
 }
@@ -251,59 +223,11 @@ void HAL_IncTick(void)
 {
 }
 
-uint32_t dt;
-uint32_t t_last;
-uint16_t dt12;
-#define T12_SIZE 64
-struct {
-	uint16_t t0;
-	uint16_t t1;
-	uint16_t dt;
-}dbgT12[T12_SIZE];
-
-volatile float32_t v0 = 3.3333;
+#define FILTER_VCORE 16
+uint16_t vCore; // in 100uV resolution
 
 void Task_10ms(void)
 {
-	uint32_t t = TIM2_Cnt_Get();
-	if (t_last != 0) {
-		uint32_t dtCurrent = t - t_last;
-		if (dt == 0)
-			dt = dtCurrent;
-		else {
-#define DT_FILTER 8
-			dt = ((dt * (DT_FILTER - 1)) + dtCurrent) / DT_FILTER;
-		}
-	}
-	t_last = t;
-
-    {
-       float32_t temp = v0;
-        __NOP();
-        while((TIM2_Cnt_Get() - t) < 2200) {
-        }
-        __NOP();
-        while(fabsf(v0 - temp) > 0.001f);
-    }
-
-	{
-		t = TIM2_Cnt_Get();
-		uint16_t t12 = TIM12_Cnt_Get();
-		while((TIM2_Cnt_Get() - t) < ((1000000 / TIM12_FREQ) / 2)) {
-		}
-		uint16_t t12New = TIM12_Cnt_Get();
-		uint16_t dtCurrent = (t12New << 8) - (t12 << 8);
-		dt12 = ((dt12 * (DT_FILTER - 1)) + dtCurrent) / DT_FILTER;
-		{
-			static uint8_t t12Idx;
-			dbgT12[t12Idx].t0 = t12;
-			dbgT12[t12Idx].t1 = t12New;
-			dbgT12[t12Idx].dt = dtCurrent;
-			t12Idx++;
-			if (t12Idx == T12_SIZE)
-				t12Idx = 0;
-		}
-	}
 	{
 		static uint8_t pwm;
 		TIMx_CCRy_Set(TIM12, 0, pwm);
@@ -340,6 +264,16 @@ void Task_10ms(void)
             usbTx(data, sizeof(data) - 1);
         }
 	}
+    {
+        //uint16_t vCoreNow = ((1217 * 4096 * 3300) / (ADC_values_raw[ADC_Vref])) * *LL_ADC_VREFINT_CAL_ADDR);
+        //uint16_t vCoreNow = (4 * ((1217u * 1024u * 3300u) / ADC_values_raw[ADC_Vref])) / *LL_ADC_VREFINT_CAL_ADDR;
+        //uint16_t vCoreNow = (((1217 * 4095) / ADC_values_raw[ADC_Vref]) * 3300) / *LL_ADC_VREFINT_CAL_ADDR;
+        uint16_t vCoreNow = ((33000 * *LL_ADC_VREFINT_CAL_ADDR) / ADC_values_raw[ADC_Vref]); // in 100uV resolution
+        if (vCore == 0)
+            vCore = vCoreNow;
+        else
+            vCore = ((vCore * (FILTER_VCORE - 1)) + vCoreNow) / FILTER_VCORE;
+    }
 }
 
 typedef enum
