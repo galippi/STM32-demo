@@ -99,7 +99,7 @@ CFILES  += stm32c5xx_hal_flash.c stm32c5xx_hal_flash_itf.c
 CFILES  += stm32c5xx_hal_crc.c
 
 CFILES  += stm32c5xx_hal_i2c.c
-CFILES  += ssd1306.c fonts.c display.c ZxSpectrum_charSet.c
+CFILES  += ssd1306.c font.c fonts.c display.c ZxSpectrum_charSet.c
 
 CFILES  += mx_usb_drd_fs.c stm32c5xx_hal_pcd.c stm32c5xx_usb_drd_core.c
 CFILES  += usbd_core.c usbd_conf.c usbd_desc.c

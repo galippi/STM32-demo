@@ -7,6 +7,7 @@
 #include "timer_app.h"
 
 #include "ssd1306.h"
+#include "fonts.h"
 #include "ZxSpectrum_charSet.h"
 
 #include "display.h"
