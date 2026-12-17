@@ -876,5 +876,6 @@ const FontDef_t Font_8x8_ZxSpectrum = {
     .fontDataType = e_FontData_8bit_wide,
     .FontWidth = 8,
     .FontHeight = 8,
+    .max = 32 + (sizeof(charSet_ZxSpectrum) / 8),
     .data = charSet_ZxSpectrum
 };

@@ -312,24 +312,41 @@ static const uint16_t Font16x26 [] = {
 0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x3F07,0x7FC7,0x73E7,0xF1FF,0xF07E,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000,0x0000, // Ascii = [~]
 };
 
+const uint16_t Font7x10_size = sizeof(Font7x10);
+
+COMP_CHECK_VAL((sizeof(Font7x10) % (10 * 2)), 0)
+//COMP_CHECK_ARRAY(Font7x10, (128-32) * 2 * 10)
 
 const FontDef_t Font_7x10 = {
     .fontDataType = e_FontData_16bit_wide,
     .FontWidth =   7,
     .FontHeight = 10,
+    .max = 32 + (sizeof(Font7x10) / (2 * 10)),
     .data = Font7x10
 };
+
+const uint16_t Font11x18_size = sizeof(Font11x18);
+
+COMP_CHECK_VAL((sizeof(Font11x18) % (10 * 2)), 0)
+//COMP_CHECK_ARRAY(Font11x18, (128-32) * 2 * 18)
 
 const FontDef_t Font_11x18 = {
     .fontDataType = e_FontData_16bit_wide,
     .FontWidth =  11,
     .FontHeight = 18,
+    .max = 32 + (sizeof(Font11x18) / (2 * 18)),
     .data = Font11x18
 };
+
+const uint16_t Font16x26_size = sizeof(Font16x26);
+
+COMP_CHECK_VAL((sizeof(Font16x26) % (10 * 2)), 0)
+//COMP_CHECK_ARRAY(Font16x26, (128-32) * 2 * 26)
 
 const FontDef_t Font_16x26 = {
     .fontDataType = e_FontData_16bit_wide,
     .FontWidth =  16,
     .FontHeight = 26,
+    .max = 32 + (sizeof(Font16x26) / (2 * 26)),
     .data = Font16x26
 };

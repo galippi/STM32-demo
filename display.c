@@ -185,6 +185,12 @@ void displayTask500ms(void) {
         SSD1306_GotoXY(0, 8);
         SSD1306_Puts(buf, &Font_8x8_ZxSpectrum, SSD1306_COLOR_WHITE);
     }
+    {
+        char buf[] = {'=', 126, 127, 'A', 0};
+        SSD1306_GotoXY(0, 16);
+        SSD1306_Puts(buf, &Font_7x10, SSD1306_COLOR_WHITE);
+        //SSD1306_Puts(buf, &Font_8x8_ZxSpectrum, SSD1306_COLOR_WHITE);
+    }
 }
 
 void displayTaskBgnd(void) {
