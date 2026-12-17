@@ -16,7 +16,6 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
    ----------------------------------------------------------------------
  */
-#include <string.h>
 #include "fonts.h"
 
 static const uint16_t Font7x10 [] = {
@@ -315,22 +314,22 @@ static const uint16_t Font16x26 [] = {
 
 
 const FontDef_t Font_7x10 = {
-	7,
-	10,
-	e_FontData_16bit_wide,
-	Font7x10
+    .fontDataType = e_FontData_16bit_wide,
+    .FontWidth =   7,
+    .FontHeight = 10,
+    .data = Font7x10
 };
 
 const FontDef_t Font_11x18 = {
-	11,
-	18,
-	e_FontData_16bit_wide,
-	Font11x18
+    .fontDataType = e_FontData_16bit_wide,
+    .FontWidth =  11,
+    .FontHeight = 18,
+    .data = Font11x18
 };
 
 const FontDef_t Font_16x26 = {
-	16,
-	26,
-	e_FontData_16bit_wide,
-	Font16x26
+    .fontDataType = e_FontData_16bit_wide,
+    .FontWidth =  16,
+    .FontHeight = 26,
+    .data = Font16x26
 };

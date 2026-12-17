@@ -25,6 +25,7 @@ WARNINGS += -Wno-enum-compare
 WARNINGS += -Wno-expansion-to-defined
 # this is required for EEPROM emulation
 WARNINGS += -Wno-implicit-fallthrough
+WARNINGS += -Wno-attributes
 
 # stop at warnings
 WARNINGS += -Werror
