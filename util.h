@@ -31,6 +31,10 @@ typedef float float32_t;
 #define __PACKED __attribute__((__packed__))
 #endif
 
+//#define ENUM_PACKED   enum __PACKED
+#define ENUM_PACKED   enum
+#define STRUCT_PACKED struct __PACKED
+
 typedef struct {
     uint32_t result;
     uint32_t remainder;
