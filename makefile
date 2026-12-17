@@ -52,6 +52,8 @@ CFLAGS_TARGET := -mthumb
 CFLAGS_TARGET += -march=armv8-m.main -mfpu=fpv5-sp-d16 -mfloat-abi=hard
 #CFLAGS_TARGET += --short-enums
 CFLAGS_TARGET += -D=STM32C562xx
+#CFLAGS_TARGET  += -std=c99
+#CFLAGS_TARGET  += -std=c11
 
 #LDFLAGS_STRIP_DEBUG_INFO = -s
 LDFLAGS  += $(LDFLAGS_STRIP_DEBUG_INFO) $(addprefix -L, $(SUBDIRS_LINKER))
@@ -97,7 +99,7 @@ CFILES  += stm32c5xx_hal_flash.c stm32c5xx_hal_flash_itf.c
 CFILES  += stm32c5xx_hal_crc.c
 
 CFILES  += stm32c5xx_hal_i2c.c
-CFILES  += ssd1306.c fonts.c display.c
+CFILES  += ssd1306.c fonts.c display.c ZxSpectrum_charSet.c
 
 CFILES  += mx_usb_drd_fs.c stm32c5xx_hal_pcd.c stm32c5xx_usb_drd_core.c
 CFILES  += usbd_core.c usbd_conf.c usbd_desc.c

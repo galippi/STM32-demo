@@ -7,6 +7,7 @@
 #include "timer_app.h"
 
 #include "ssd1306.h"
+#include "ZxSpectrum_charSet.h"
 
 #include "display.h"
 
@@ -174,6 +175,14 @@ void displayTask500ms(void) {
         U32_to_DecString(buf +  6, 4, vCore / 10, ' ');
         SSD1306_GotoXY(0, 0);
         SSD1306_Puts(buf, &Font_7x10, SSD1306_COLOR_WHITE);
+    }
+    {
+        static uint8_t ctr;
+        char buf[] = "ZX-Spectrum=xxxx";
+        U32_to_DecString(buf +  12, 4, ctr, ' ');
+        ctr++;
+        SSD1306_GotoXY(0, 8);
+        SSD1306_Puts(buf, &Font_8x8_ZxSpectrum, SSD1306_COLOR_WHITE);
     }
 }
 
