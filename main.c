@@ -435,9 +435,3 @@ void svc_ret(void)
   __ASM("STR r1,[r3]"); // r4 -> FPU->FPCCR - restore lazy stacking info
   __ASM("BX lr"); /* exception-return to the interrupted process */
 }
-
-void I2C1_EV_ISR(void)
-{
-    extern hal_i2c_handle_t ssd1306_i2c;
-    HAL_I2C_EV_IRQHandler(&ssd1306_i2c);
-}

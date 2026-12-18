@@ -16,7 +16,9 @@
 #include "reset.h"
 #include "main.h"
 #include "uart.h"
+#include "display.h"
 #include "util.h"
+
 #include "SysClock_conf.h"
 
 #ifdef f_USBCLK_Hz

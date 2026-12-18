@@ -106,6 +106,12 @@ static void MX_I2C1_Init(void)
   /* USER CODE END I2C1_Init 2 */
 }
 
+void I2C1_EV_ISR(void)
+{
+    extern hal_i2c_handle_t ssd1306_i2c;
+    HAL_I2C_EV_IRQHandler(&ssd1306_i2c);
+}
+
 void displayInit(void) {
     MX_I2C1_Init();
     SSD1306_Fill(SSD1306_COLOR_WHITE);
