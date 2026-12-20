@@ -223,9 +223,6 @@ void HAL_IncTick(void)
 {
 }
 
-#define FILTER_VCORE 16
-uint16_t vCore; // in 100uV resolution
-
 void Task_10ms(void)
 {
 	{
@@ -264,16 +261,8 @@ void Task_10ms(void)
             usbTx(data, sizeof(data) - 1);
         }
 	}
-    {
-        //uint16_t vCoreNow = ((1217 * 4096 * 3300) / (ADC_values_raw[ADC_Vref])) * *LL_ADC_VREFINT_CAL_ADDR);
-        //uint16_t vCoreNow = (4 * ((1217u * 1024u * 3300u) / ADC_values_raw[ADC_Vref])) / *LL_ADC_VREFINT_CAL_ADDR;
-        //uint16_t vCoreNow = (((1217 * 4095) / ADC_values_raw[ADC_Vref]) * 3300) / *LL_ADC_VREFINT_CAL_ADDR;
-        uint16_t vCoreNow = ((33000 * *LL_ADC_VREFINT_CAL_ADDR) / ADC_values_raw[ADC_Vref]); // in 100uV resolution
-        if (vCore == 0)
-            vCore = vCoreNow;
-        else
-            vCore = ((vCore * (FILTER_VCORE - 1)) + vCoreNow) / FILTER_VCORE;
-    }
+
+    ADC_Handler_10ms();
 }
 
 typedef enum

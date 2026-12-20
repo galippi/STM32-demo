@@ -4,12 +4,19 @@
 #include "uart.h"
 #include "debug.h"
 
+#include "stm32c5xx_ll_adc.h"
+
 #include "adc_app.h"
 
 uint16_t ADC_values_raw[ADC_Ch_Num];
 
 int16_t Temperature = -32768;
-int16_t Temperature_raw = -32768;
+//int16_t Temperature_raw = -32768;
+
+#define FILTER_VCORE 16
+uint16_t vCore; // in 100uV resolution
+
+uint8_t v_5V; // in 20mV
 
 void ADC_HandlerInit(void)
 {
@@ -88,4 +95,31 @@ void ADC_Handler_10ms(void)
   UART2_TX((uint8_t*)uart2Buffer, sizeof(uart2Buffer));
   ctr++;
 }
+#else
+
+void ADC_Handler_10ms(void)
+{
+    {
+        uint16_t vCoreNow = ((33000 * *LL_ADC_VREFINT_CAL_ADDR) / ADC_values_raw[ADC_Vref]); // in 100uV resolution
+        if (vCore == 0)
+            vCore = vCoreNow;
+        else
+            vCore = ((vCore * (FILTER_VCORE - 1)) + vCoreNow) / FILTER_VCORE;
+    }
+    {
+        uint16_t v_sensor = (ADC_values_raw[ADC_TemperatureSensor] * vCore) / (LL_ADC_TEMPSENSOR_CAL_VREF * 10);
+        Temperature = ((v_sensor - *LL_ADC_TEMPSENSOR_CAL1_ADDR) *
+                       ((LL_ADC_TEMPSENSOR_CAL2_TEMP - LL_ADC_TEMPSENSOR_CAL1_TEMP) * TEMPSENSOR_SCALE)) /
+                      (*LL_ADC_TEMPSENSOR_CAL2_ADDR - *LL_ADC_TEMPSENSOR_CAL1_ADDR) +
+                      (LL_ADC_TEMPSENSOR_CAL1_TEMP * TEMPSENSOR_SCALE);
+    }
+    {
+        uint32_t v_5VTemp = (ADC_values_raw[ADC_IN0] * vCore) / (4096 / 2); // resistor divider by 2
+        if (v_5VTemp < (250 * 255))
+            v_5V = (uint8_t)(v_5VTemp / 250);
+        else
+            v_5V = 255;
+    }
+}
+
 #endif

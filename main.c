@@ -12,7 +12,7 @@
 #include "timer.h"
 #include "timer_app.h"
 
-#include "stm32c5xx_hal_i2c.h"
+#include "stm32c5xx_ll_adc.h"
 
 #include "main.h"
 
@@ -45,6 +45,9 @@ typedef USB_DRD_PMABuffDescTypeDef t_usbBufArray[16];
     DBG_PORT(DMA_Channel_TypeDef, dma12, LPDMA1_CH2) \
 	DBG_PORT(FLASH_TypeDef, flash, FLASH) \
     DBG_PORT(uint16_t, packageDataRegister, (uint16_t * const)PACKAGE_BASE) \
+    DBG_PORT(uint16_t, vRefCal, (int)LL_ADC_VREFINT_CAL_ADDR) \
+    DBG_PORT(uint16_t, vT30Cal, (int)LL_ADC_TEMPSENSOR_CAL1_ADDR) \
+    DBG_PORT(uint16_t, vT140Cal, (int)LL_ADC_TEMPSENSOR_CAL2_ADDR) \
   /* no more peripheries */
 
 #if 0
