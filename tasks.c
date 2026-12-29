@@ -219,6 +219,8 @@ void HAL_IncTick(void)
 {
 }
 
+uint16_t CAN_rxCtr, CAN_txCtr, CAN_txFull;
+
 void Task_10ms(void)
 {
 	{
@@ -259,7 +261,7 @@ void Task_10ms(void)
 	}
 
     ADC_Handler_10ms();
-
+#if 0
     {
         static uint8_t ctr;
         const CAN_msg msg = {
@@ -272,6 +274,26 @@ void Task_10ms(void)
         };
         CAN_STM32_tx(&msg);
         ctr++;
+    }
+#endif
+    {
+        CAN_msg msg;
+        while (CAN_STM32_rx(&msg))
+        {
+          CAN_rxCtr++;
+          {
+            CAN_msg msgTx = { .id = 0x101, .dlc = 8};
+            msgTx.data.data32[0] = msg.id;
+            msgTx.data.data8[4] = msg.dlc;
+            msgTx.data.data8[5] = msg.data.data8[0];
+            msgTx.data.data8[6] = msg.data.data8[1];
+            msgTx.data.data8[7] = msg.data.data8[2];
+            if (CAN_STM32_tx(&msgTx))
+              CAN_txCtr++;
+            else
+              CAN_txFull++;
+          }
+        }
     }
 }
 
