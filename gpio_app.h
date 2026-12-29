@@ -35,10 +35,13 @@
 //#define PIN_USART1_TX   GPIOB,  3, 11
 //#define PIN_USART1_RX   GPIOB,  4, 11
 
-#define PIN_SSD1306_SCL   GPIOB,  6,  4
+#define PIN_CAN_RX      GPIOB,  5, 9
+#define PIN_CAN_TX      GPIOB,  6, 9
+//#define PIN_SSD1306_SCL   GPIOB,  6,  4
 //#define PIN_USART1_TX   GPIOB,  6,  7
-#define PIN_SSD1306_SDA   GPIOB,  7,  4
+//#define PIN_SSD1306_SDA   GPIOB,  7,  4
 //#define PIN_USART1_RX   GPIOB,  7,  7
+#define PIN_CAN_STB     GPIOB,  7
 
 //#define PIN_USART2_TX   GPIOB, 10, 7
 

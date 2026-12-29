@@ -106,6 +106,8 @@ CFILES  += mx_usb_drd_fs.c stm32c5xx_hal_pcd.c stm32c5xx_usb_drd_core.c
 CFILES  += usbd_core.c usbd_conf.c usbd_desc.c
 CFILES  += usbd_cdc.c usbd_cdc_if.c usbd_ctlreq.c usbd_ioreq.c
 
+CFILES  += CAN_stm32.c can_app.c stm32c5xx_hal_fdcan.c
+
 SFILES  =
 #SFILES += vectors.s
 

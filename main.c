@@ -11,6 +11,7 @@
 #include "vector.h"
 #include "timer.h"
 #include "timer_app.h"
+#include "can_app.h"
 
 #include "stm32c5xx_ll_adc.h"
 
@@ -29,6 +30,8 @@ typedef USB_DRD_PMABuffDescTypeDef t_usbBufArray[16];
 	DBG_PORT(GPIO_TypeDef, gpioc, GPIOC) \
     DBG_PORT(GPIO_TypeDef, gpioe, GPIOE) \
 	DBG_PORT(RCC_TypeDef, rcc, RCC) \
+	DBG_PORT(FDCAN_GlobalTypeDef, can1, FDCAN1) \
+	DBG_PORT(t_FDCAN_RamTypeDef, can1Ram, SRAMCAN_BASE) \
     DBG_PORT(USB_DRD_TypeDef, usb, USB_DRD_FS) \
     DBG_PORT(t_usbBufArray, usbBuff, USB_DRD_PMA_BUFF) \
 	DBG_PORT(SysTick_Type, systick, SysTick) \

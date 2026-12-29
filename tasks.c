@@ -31,6 +31,7 @@
 #include "u32_to_hexstring.h"
 #include "adc.h"
 #include "adc_app.h"
+#include "can_app.h"
 #include "util.h"
 
 #include "display.h"
@@ -131,18 +132,13 @@ void Task_Init(void)
     GPIO_PortInit_Analog(PIN_AN7);
     ADC_Init();
 
-#if 0
-    DMA_Init(DMA1);
-
-
-    TIM3_Init();
-
-    ADC_HandlerInit();
-
-    #ifdef f_USBCLK_Hz
-    USB_task_init();
-    #endif
-#endif
+    {
+        GPIO_PortInit_AFOut(PIN_CAN_TX);
+        GPIO_PortInit_AFIn(PIN_CAN_RX);
+        GPIO_PortInit_Out(PIN_CAN_STB, 1); // set the transceiver to standby mode
+        can1_init();
+        GPIO_Set(PIN_CAN_STB, 0); // set the transceiver to normal mode
+    }
 }
 
 static void UART_TX(const void *ptr, uint8_t len)
@@ -263,6 +259,20 @@ void Task_10ms(void)
 	}
 
     ADC_Handler_10ms();
+
+    {
+        static uint8_t ctr;
+        const CAN_msg msg = {
+            .id = 101,
+            .dlc = 8,
+            .data.data8 = {
+                ctr,
+                0
+            },
+        };
+        CAN_STM32_tx(&msg);
+        ctr++;
+    }
 }
 
 typedef enum

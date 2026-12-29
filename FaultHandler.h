@@ -26,6 +26,7 @@ typedef enum {
   CAT_Debug,
   CAT_NOCP, // no cooprocessor - e.g. no FPU
   CAT_NoDisplay,
+  CAT_FDCAN,
 }t_CAT_ErrorCode;
 
 void CAT_Error(t_CAT_ErrorCode Code, uint32_t SubCode) __attribute__ ((noreturn));
